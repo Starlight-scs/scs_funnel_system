@@ -9,7 +9,7 @@ import { useFunnelStore } from '@/store/useFunnelStore';
 import { submitLead } from '@/lib/api';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -24,8 +24,9 @@ const leadSchema = z.object({
 export default function AssessmentPage() {
   const { campaign: campaignSlug, branch: branchSlug } = useParams();
   const router = useRouter();
-  const { branch, campaign } = useFunnelStore();
-  const [step, setStep] = useState(0); // 0 is Lead Capture, 1+ are Questions
+  const { branch } = useFunnelStore();
+  // Steps 0..questions.length-1 are questions; the LAST step is contact capture.
+  const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -39,15 +40,14 @@ export default function AssessmentPage() {
   const campaignId =
     typeof branch.campaign === 'number' ? branch.campaign : branch.campaign?.id;
   const totalSteps = questions.length + 1;
-  const progress = ((step) / totalSteps) * 100;
+  const isContactStep = step === questions.length;
+  const progress = (step / totalSteps) * 100;
 
   const nextStep = () => {
-    if (step === 0) {
-      form.handleSubmit(() => setStep(1))();
-    } else if (step < questions.length) {
-      setStep(step + 1);
+    if (isContactStep) {
+      form.handleSubmit(handleSubmitAll)();
     } else {
-      handleSubmitAll();
+      setStep(step + 1);
     }
   };
 
@@ -84,15 +84,22 @@ export default function AssessmentPage() {
     <main className="min-h-screen bg-slate-50 py-12">
       <div className="container mx-auto px-4 max-w-2xl">
         <Progress value={progress} className="mb-8" />
-        
+
         <Card className="shadow-xl">
           <CardHeader>
             <CardTitle className="text-center">
-              {step === 0 ? "Let's get started" : `Question ${step} of ${questions.length}`}
+              {isContactStep
+                ? 'Almost done!'
+                : `Question ${step + 1} of ${questions.length}`}
             </CardTitle>
+            {isContactStep && (
+              <CardDescription className="text-center">
+                Tell us where to send your results and we&apos;ll be in touch.
+              </CardDescription>
+            )}
           </CardHeader>
           <CardContent>
-            {step === 0 ? (
+            {isContactStep ? (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -118,18 +125,18 @@ export default function AssessmentPage() {
               </div>
             ) : (
               <div className="space-y-6">
-                <h3 className="text-xl font-medium">{questions[step - 1].text}</h3>
-                {questions[step - 1].type === 'multiple_choice' ? (
+                <h3 className="text-xl font-medium">{questions[step].text}</h3>
+                {questions[step].type === 'multiple_choice' ? (
                   <RadioGroup
                     onValueChange={(val) =>
                       setAnswers((current) => ({
                         ...current,
-                        [questions[step - 1].id]: val,
+                        [questions[step].id]: val,
                       }))
                     }
-                    value={answers[questions[step - 1].id] ?? ''}
+                    value={answers[questions[step].id] ?? ''}
                   >
-                    {questions[step-1].options.map((opt: string, idx: number) => (
+                    {questions[step].options.map((opt: string, idx: number) => (
                       <div key={idx} className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-slate-50">
                         <RadioGroupItem value={opt} id={`opt-${idx}`} />
                         <Label htmlFor={`opt-${idx}`} className="w-full cursor-pointer">{opt}</Label>
@@ -141,10 +148,10 @@ export default function AssessmentPage() {
                     onChange={(e) =>
                       setAnswers((current) => ({
                         ...current,
-                        [questions[step - 1].id]: e.target.value,
+                        [questions[step].id]: e.target.value,
                       }))
                     }
-                    value={answers[questions[step-1].id] || ''}
+                    value={answers[questions[step].id] || ''}
                     placeholder="Type your answer here..."
                   />
                 )}
@@ -153,12 +160,12 @@ export default function AssessmentPage() {
 
             <div className="flex justify-between mt-8">
               {step > 0 && <Button variant="ghost" onClick={() => setStep(step - 1)}>Back</Button>}
-              <Button 
-                className="ml-auto" 
+              <Button
+                className="ml-auto"
                 onClick={nextStep}
                 disabled={isSubmitting}
               >
-                {step === questions.length ? (isSubmitting ? 'Submitting...' : 'Finish') : 'Continue'}
+                {isContactStep ? (isSubmitting ? 'Submitting...' : 'See My Results') : 'Continue'}
               </Button>
             </div>
           </CardContent>
