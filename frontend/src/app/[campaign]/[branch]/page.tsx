@@ -368,17 +368,18 @@ export default function BranchPage() {
       )}
 
       {/* Info & CTA Sidebar */}
-      <div className="w-full bg-slate-900 border-t border-slate-800 p-6 md:h-full md:w-[400px] md:border-l md:border-t-0 md:p-8 md:overflow-y-auto">
+      <div className="fc-hero w-full border-t border-white/10 p-6 md:h-full md:w-[400px] md:border-l md:border-t-0 md:p-8 md:overflow-y-auto">
         <div className="mb-8 md:mt-12">
+          <p className="fc-eyebrow-mint mb-3">Your Path</p>
           <h1 className="text-3xl font-bold tracking-tight mb-4">{branch.name}</h1>
-          <p className="text-slate-300 text-lg leading-relaxed">{branchDescription}</p>
+          <p className="text-emerald-100/70 text-lg leading-relaxed">{branchDescription}</p>
         </div>
 
         <div className="space-y-6 pb-2 md:mt-auto md:pb-8">
-          <div className="p-6 bg-slate-800/50 rounded-2xl border border-slate-700">
+          <div className="p-6 bg-white/[.06] rounded-2xl border border-white/10">
             <h2 className="text-xl font-semibold mb-4 text-center">Ready to take the next step?</h2>
             {hasCta ? (
-              <Button size="lg" className="w-full py-6 text-lg rounded-xl shadow-xl hover:scale-[1.02] transition-transform" onClick={handleCTA}>
+              <Button size="lg" className="w-full py-6 text-lg rounded-xl bg-[#0b7f60] text-white shadow-[0_5px_15px_#0b7f6040] hover:bg-[#08694f] hover:scale-[1.02] transition-transform" onClick={handleCTA}>
                 {branchCta.type === 'assessment' ? 'Start Assessment' : branchCta.config?.button_text || 'Continue'}
               </Button>
             ) : (
@@ -389,7 +390,7 @@ export default function BranchPage() {
           </div>
           
           <div className="text-center">
-            <p className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Powered by Starlight Creative Studios</p>
+            <p className="fc-eyebrow-mint opacity-70">Powered by Starlight Creative Studios</p>
           </div>
         </div>
       </div>

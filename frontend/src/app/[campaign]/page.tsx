@@ -84,25 +84,26 @@ export default function CampaignPage() {
         </div>
 
         {/* Floating Branch Selection Card - Right Side */}
-        <div className="w-full max-w-md overflow-y-auto rounded-2xl border border-slate-700/50 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-md md:max-h-[calc(100vh-4rem)] md:p-8 md:mr-2 lg:mr-3">
+        <div className="fc-panel-dark w-full max-w-md overflow-y-auto p-5 shadow-2xl backdrop-blur-md md:max-h-[calc(100vh-4rem)] md:p-8 md:mr-2 lg:mr-3">
           <div className="mb-5 md:mb-6 text-center">
+            <p className="fc-eyebrow-mint mb-2">Starlight Funnels</p>
             <h2 className="text-xl md:text-2xl font-semibold mb-2">There is a place for you here.</h2>
-            <p className="text-slate-400 text-xs md:text-sm">Select what fits your situation.</p>
+            <p className="text-emerald-100/60 text-xs md:text-sm">Select what fits your situation.</p>
           </div>
 
           <div className="space-y-3 md:space-y-4">
             {campaign.branches.map((branch: any) => (
               <Card
                 key={branch.id}
-                className="bg-slate-800/80 border-slate-700 hover:border-primary transition-all cursor-pointer hover:shadow-2xl group text-white text-center"
+                className="bg-white/[.05] border-white/10 hover:border-[#2ee3a7]/60 rounded-2xl transition-all cursor-pointer hover:shadow-2xl hover:-translate-y-0.5 group text-white text-center"
                 onClick={() => handleBranchSelect(branch)}
               >
                 <CardHeader className="p-3 md:p-4">
-                  <CardTitle className="text-xl md:text-2xl group-hover:text-primary transition-colors">{branch.label}</CardTitle>
-                  <CardDescription className="text-slate-400 text-sm md:text-base">{branch.description}</CardDescription>
+                  <CardTitle className="text-xl md:text-2xl group-hover:text-[#2ee3a7] transition-colors">{branch.label}</CardTitle>
+                  <CardDescription className="text-emerald-100/50 text-sm md:text-base">{branch.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="p-3 md:p-4 pt-0">
-                  <Button variant="secondary" size="sm" className="px-4 py-2 h-9 text-sm font-extrabold group-hover:bg-primary group-hover:text-white transition-all">
+                  <Button size="sm" className="px-5 py-2 h-9 text-sm font-extrabold rounded-xl bg-[#0b7f60] text-white shadow-[0_5px_15px_#0b7f6040] group-hover:bg-[#2ee3a7] group-hover:text-[#092019] transition-all">
                     Explore
                   </Button>
                 </CardContent>
@@ -111,7 +112,7 @@ export default function CampaignPage() {
           </div>
 
           <div className="mt-6 md:mt-8 text-center">
-            <p className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">Powered by Starlight Creative Studios</p>
+            <p className="fc-eyebrow-mint opacity-70">Powered by Starlight Creative Studios</p>
           </div>
         </div>
       </div>

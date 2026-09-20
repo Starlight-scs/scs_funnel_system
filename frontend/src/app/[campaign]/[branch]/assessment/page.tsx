@@ -81,11 +81,14 @@ export default function AssessmentPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 py-12">
+    <main className="min-h-screen bg-[#f3f5f4] py-12">
       <div className="container mx-auto px-4 max-w-2xl">
+        <div className="text-center mb-6">
+          <p className="fc-eyebrow">Starlight Assessment</p>
+        </div>
         <Progress value={progress} className="mb-8" />
 
-        <Card className="shadow-xl">
+        <Card className="fc-panel border-0 shadow-[0_10px_35px_#12251f14]">
           <CardHeader>
             <CardTitle className="text-center">
               {isContactStep
@@ -137,7 +140,7 @@ export default function AssessmentPage() {
                     value={answers[questions[step].id] ?? ''}
                   >
                     {questions[step].options.map((opt: string, idx: number) => (
-                      <div key={idx} className="flex items-center space-x-2 border p-3 rounded-lg hover:bg-slate-50">
+                      <div key={idx} className="flex items-center space-x-2 border border-[#dbe2df] p-3 rounded-xl hover:bg-[#f0faf6] hover:border-[#15a77b] transition-all">
                         <RadioGroupItem value={opt} id={`opt-${idx}`} />
                         <Label htmlFor={`opt-${idx}`} className="w-full cursor-pointer">{opt}</Label>
                       </div>
@@ -161,7 +164,7 @@ export default function AssessmentPage() {
             <div className="flex justify-between mt-8">
               {step > 0 && <Button variant="ghost" onClick={() => setStep(step - 1)}>Back</Button>}
               <Button
-                className="ml-auto"
+                className="ml-auto rounded-xl bg-[#0b7f60] text-white font-bold px-6 shadow-[0_5px_15px_#0b7f6025] hover:bg-[#08694f] hover:-translate-y-px transition-all"
                 onClick={nextStep}
                 disabled={isSubmitting}
               >
