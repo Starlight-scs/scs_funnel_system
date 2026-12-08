@@ -70,7 +70,7 @@ export default function AssessmentPage() {
           answer,
         })),
       };
-      await submitLead(payload);
+      await submitLead(payload, { campaignSlug: String(campaignSlug), branchSlug: String(branchSlug) });
       router.push(`/${campaignSlug}/${branchSlug}/success`);
     } catch (err) {
       console.error(err);

@@ -60,3 +60,5 @@ frontend/coverage/
 
 # UploadThing / temp uploads
 backend/temp_uploads/
+.vercel
+.env*

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Volume2, VolumeX, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { posterFor } from '@/lib/utils';
 
 declare global {
   interface Window {
@@ -161,7 +162,7 @@ export default function BranchPage() {
           email: scheduleLead.email,
           phone: scheduleLead.phone,
           responses: [],
-        });
+        }, { campaignSlug: String(campaignSlug), branchSlug: String(branchSlug) });
         router.push(`/${campaignSlug}/${branchSlug}/success`);
       } catch (submissionError) {
         console.error(submissionError);
@@ -243,6 +244,7 @@ export default function BranchPage() {
               ref={videoRef}
               key={branch.video_url}
               src={branch.video_url}
+              poster={posterFor(branch.video_url)}
               autoPlay
               muted={isMuted}
               loop

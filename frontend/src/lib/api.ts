@@ -16,17 +16,21 @@ export const fetchActiveCampaign = async () => {
   return response.data;
 };
 
-export const updateCampaign = async (slug: string, data: Record<string, unknown>) => {
-  const response = await api.patch(`campaigns/${slug}/`, data);
-  return response.data;
-};
-
 export const fetchBranch = async (campaignSlug: string, branchSlug: string) => {
   const response = await api.get(`campaigns/${campaignSlug}/branches/${branchSlug}/`);
   return response.data;
 };
 
-export const submitLead = async (data: Record<string, unknown>) => {
-  const response = await api.post('leads/', data);
+// Leads go through our own Next.js route (/api/leads), which saves them to the
+// backend and then emails a new-lead alert. Slugs are used only for the alert.
+export const submitLead = async (
+  data: Record<string, unknown>,
+  slugs: { campaignSlug: string; branchSlug: string },
+) => {
+  const response = await axios.post('/api/leads', {
+    ...data,
+    _campaign_slug: slugs.campaignSlug,
+    _branch_slug: slugs.branchSlug,
+  });
   return response.data;
 };

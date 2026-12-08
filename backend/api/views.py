@@ -21,14 +21,13 @@ class ActiveCampaignView(generics.RetrieveAPIView):
             return fallback_campaign
         raise Http404("No campaigns found.")
 
-class CampaignDetailView(generics.RetrieveUpdateAPIView):
+class CampaignDetailView(generics.RetrieveAPIView):
+    # Read-only: campaigns are edited in Django admin, never via the public API.
     serializer_class = CampaignSerializer
     lookup_field = 'slug'
 
     def get_queryset(self):
-        if self.request.method in {"GET", "HEAD", "OPTIONS"}:
-            return Campaign.objects.filter(status=CampaignStatus.PUBLISHED)
-        return Campaign.objects.all()
+        return Campaign.objects.filter(status=CampaignStatus.PUBLISHED)
 
 class BranchDetailView(generics.RetrieveAPIView):
     serializer_class = BranchSerializer

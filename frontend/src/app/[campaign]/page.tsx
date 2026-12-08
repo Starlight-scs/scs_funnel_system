@@ -8,6 +8,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Volume2, VolumeX } from 'lucide-react';
+import { posterFor } from '@/lib/utils';
 
 export default function CampaignPage() {
   const { campaign: campaignSlug } = useParams();
@@ -58,6 +59,7 @@ export default function CampaignPage() {
           <video
             ref={videoRef}
             src={campaign.intro_video_url}
+            poster={posterFor(campaign.intro_video_url)}
             autoPlay
             muted
             loop
