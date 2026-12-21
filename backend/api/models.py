@@ -115,6 +115,8 @@ class LeadSubmission(models.Model):
     last_name = models.CharField(max_length=100)
     email = models.EmailField()
     phone = models.CharField(max_length=20, blank=True)
+    # First-touch source: utm_*, gclid/fbclid/msclkid, landing_url, referrer.
+    attribution = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

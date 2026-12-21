@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { readAttribution } from '@/lib/attribution';
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'https://scsfunnelsystem-production.up.railway.app/api/',
@@ -29,6 +30,7 @@ export const submitLead = async (
 ) => {
   const response = await axios.post('/api/leads', {
     ...data,
+    attribution: readAttribution() || {},
     _campaign_slug: slugs.campaignSlug,
     _branch_slug: slugs.branchSlug,
   });

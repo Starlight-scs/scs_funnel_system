@@ -55,7 +55,22 @@ class LeadSubmissionSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = LeadSubmission
-        fields = ['campaign', 'branch', 'cta_type', 'first_name', 'last_name', 'email', 'phone', 'responses']
+        fields = ['campaign', 'branch', 'cta_type', 'first_name', 'last_name', 'email', 'phone', 'attribution', 'responses']
+
+    ATTRIBUTION_KEYS = {
+        'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+        'gclid', 'fbclid', 'msclkid', 'li_fat_id', 'ttclid',
+        'landing_url', 'referrer', 'first_seen_at',
+    }
+
+    def validate_attribution(self, value):
+        if not isinstance(value, dict):
+            return {}
+        return {
+            k: str(v)[:500]
+            for k, v in value.items()
+            if k in self.ATTRIBUTION_KEYS and isinstance(v, (str, int, float)) and str(v)
+        }
 
     def create(self, validated_data):
         responses_data = validated_data.pop('responses', [])

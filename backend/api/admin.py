@@ -389,9 +389,23 @@ def build_lead_report_response(queryset):
 @admin.register(LeadSubmission)
 class LeadSubmissionAdmin(admin.ModelAdmin):
     change_list_template = "admin/api/leadsubmission/change_list.html"
-    list_display = ("email", "campaign", "branch", "cta_type", "created_at")
+    list_display = ("email", "campaign", "branch", "cta_type", "source", "created_at")
     list_filter = ("campaign", "branch", "cta_type", "created_at")
-    readonly_fields = ("created_at",)
+    readonly_fields = ("created_at", "attribution")
+    search_fields = ("email", "first_name", "last_name", "phone")
+
+    @admin.display(description="Source")
+    def source(self, obj):
+        a = obj.attribution or {}
+        if a.get("utm_source"):
+            return " / ".join(v for v in (a.get("utm_source"), a.get("utm_medium"), a.get("utm_campaign")) if v)
+        if a.get("gclid"):
+            return "Google Ads"
+        if a.get("fbclid"):
+            return "Meta"
+        if a.get("referrer"):
+            return f"Referral: {a['referrer'][:60]}"
+        return "Direct / unknown"
     inlines = [ResponseInline]
     actions = ["export_context_report"]
 

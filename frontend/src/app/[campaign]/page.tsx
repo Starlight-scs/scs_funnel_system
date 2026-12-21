@@ -23,8 +23,6 @@ export default function CampaignPage() {
     const getCampaign = async () => {
       try {
         const data = await fetchCampaign(campaignSlug as string);
-        console.log('Campaign data:', data);
-        console.log('Intro video URL:', data.intro_video_url);
         setCampaign(data);
       } catch (err) {
         setError('Campaign not found');
@@ -45,16 +43,17 @@ export default function CampaignPage() {
   };
 
   const toggleMute = () => {
-    if (videoRef.current) {
-      videoRef.current.muted = !videoRef.current.muted;
-      setIsMuted(!isMuted);
-    }
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setIsMuted(v.muted);
+    if (!v.muted) v.play().catch(() => {});
   };
 
   return (
-    <main className="min-h-screen w-full bg-slate-950 text-white overflow-hidden relative md:h-screen">
-      {/* Full Screen Video Background */}
-      <div className="absolute inset-0">
+    <main className="relative min-h-screen w-full bg-[#06140f] text-white md:h-screen md:overflow-hidden">
+      {/* Video: hero at the top on mobile, full-screen background on desktop */}
+      <div className="relative h-[46vh] w-full overflow-hidden md:absolute md:inset-0 md:h-auto">
         {campaign.intro_video_url && (
           <video
             ref={videoRef}
@@ -64,48 +63,52 @@ export default function CampaignPage() {
             muted
             loop
             playsInline
-            className="w-full h-full object-cover"
+            className="h-full w-full object-cover"
           />
         )}
-        {/* Dark Overlay */}
-        <div className="absolute inset-0 bg-black/50"></div>
+        {/* Overlays: light gradient on mobile so the speaker stays visible, darker wash on desktop */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[#06140f] md:hidden"></div>
+        <div className="absolute inset-0 hidden bg-black/50 md:block"></div>
+
+        {/* Sound control (mobile position: inside the hero) */}
+        <SoundButton isMuted={isMuted} onToggle={toggleMute} className="absolute bottom-4 left-4 z-20 md:hidden" />
       </div>
 
       {/* Content Layer */}
-      <div className="relative z-10 flex min-h-screen flex-col items-center justify-start p-4 pb-20 pt-8 md:h-full md:min-h-0 md:flex-row md:items-center md:p-8">
-        {/* Title Section - Left Side */}
-        <div className="flex w-full flex-1 items-center justify-center p-4 md:p-8">
+      <div className="relative z-10 flex flex-col items-center px-4 pb-10 md:h-full md:flex-row md:items-center md:p-8">
+        {/* Title Section - below the hero on mobile, left side on desktop */}
+        <div className="flex w-full items-center justify-center px-2 pb-6 pt-2 md:flex-1 md:p-8">
           <div className="text-center">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight drop-shadow-lg mb-4 md:mb-6">
+            <h1 className="mb-3 text-3xl font-bold tracking-tight drop-shadow-lg sm:text-4xl md:mb-6 md:text-5xl lg:text-6xl xl:text-7xl">
               {campaign.name}
             </h1>
-            <p className="text-lg sm:text-xl md:text-2xl lg:text-4xl text-slate-100 drop-shadow-md">
+            <p className="text-lg text-slate-100 drop-shadow-md sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl">
               {campaign.headline}
             </p>
           </div>
         </div>
 
-        {/* Floating Branch Selection Card - Right Side */}
-        <div className="fc-panel-dark w-full max-w-md overflow-y-auto p-5 shadow-2xl backdrop-blur-md md:max-h-[calc(100vh-4rem)] md:p-8 md:mr-2 lg:mr-3">
-          <div className="mb-5 md:mb-6 text-center">
+        {/* Branch Selection Panel — all paths visible without scrolling on desktop */}
+        <div className="fc-panel-dark w-full max-w-md p-5 shadow-2xl backdrop-blur-md md:max-h-[calc(100vh-4rem)] md:overflow-y-auto md:p-6 lg:max-w-2xl lg:p-7 md:mr-2 lg:mr-3">
+          <div className="mb-4 text-center md:mb-5">
             <p className="fc-eyebrow-mint mb-2">Starlight Funnels</p>
-            <h2 className="text-xl md:text-2xl font-semibold mb-2">There is a place for you here.</h2>
-            <p className="text-emerald-100/60 text-xs md:text-sm">Select what fits your situation.</p>
+            <h2 className="mb-1 text-xl font-semibold md:text-2xl">There is a place for you here.</h2>
+            <p className="text-xs text-emerald-100/60 md:text-sm">Select what fits your situation.</p>
           </div>
 
-          <div className="space-y-3 md:space-y-4">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {campaign.branches.map((branch: any) => (
               <Card
                 key={branch.id}
-                className="bg-white/[.05] border-white/10 hover:border-[#2ee3a7]/60 rounded-2xl transition-all cursor-pointer hover:shadow-2xl hover:-translate-y-0.5 group text-white text-center"
+                className="group flex cursor-pointer flex-col justify-between rounded-2xl border-white/10 bg-white/[.05] text-center text-white transition-all hover:-translate-y-0.5 hover:border-[#2ee3a7]/60 hover:shadow-2xl"
                 onClick={() => handleBranchSelect(branch)}
               >
                 <CardHeader className="p-3 md:p-4">
-                  <CardTitle className="text-xl md:text-2xl group-hover:text-[#2ee3a7] transition-colors">{branch.label}</CardTitle>
-                  <CardDescription className="text-emerald-100/50 text-sm md:text-base">{branch.description}</CardDescription>
+                  <CardTitle className="text-lg transition-colors group-hover:text-[#2ee3a7] md:text-xl">{branch.label}</CardTitle>
+                  <CardDescription className="text-sm text-emerald-100/50">{branch.description}</CardDescription>
                 </CardHeader>
-                <CardContent className="p-3 md:p-4 pt-0">
-                  <Button size="sm" className="px-5 py-2 h-9 text-sm font-extrabold rounded-xl bg-[#0b7f60] text-white shadow-[0_5px_15px_#0b7f6040] group-hover:bg-[#2ee3a7] group-hover:text-[#092019] transition-all">
+                <CardContent className="p-3 pt-0 md:p-4 md:pt-0">
+                  <Button size="sm" className="h-9 rounded-xl bg-[#0b7f60] px-5 py-2 text-sm font-extrabold text-white shadow-[0_5px_15px_#0b7f6040] transition-all group-hover:bg-[#2ee3a7] group-hover:text-[#092019]">
                     Explore
                   </Button>
                 </CardContent>
@@ -113,24 +116,40 @@ export default function CampaignPage() {
             ))}
           </div>
 
-          <div className="mt-6 md:mt-8 text-center">
+          <div className="mt-5 text-center md:mt-6">
             <p className="fc-eyebrow-mint opacity-70">Powered by Starlight Creative Studios</p>
           </div>
         </div>
       </div>
 
-      {/* Audio Toggle Button */}
-      <button
-        onClick={toggleMute}
-        className="absolute bottom-4 left-4 z-20 rounded-full border border-white/20 bg-black/50 p-2 transition-colors backdrop-blur-sm hover:bg-black/70 md:bottom-8 md:left-8 md:p-3"
-        aria-label={isMuted ? 'Unmute' : 'Mute'}
-      >
-        {isMuted ? (
-          <VolumeX className="w-5 h-5 md:w-6 md:h-6 text-white" />
-        ) : (
-          <Volume2 className="w-5 h-5 md:w-6 md:h-6 text-white" />
-        )}
-      </button>
+      {/* Sound control (desktop position) */}
+      <SoundButton isMuted={isMuted} onToggle={toggleMute} className="absolute bottom-8 left-8 z-20 hidden md:flex" />
     </main>
+  );
+}
+
+function SoundButton({ isMuted, onToggle, className = '' }: { isMuted: boolean; onToggle: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={isMuted ? 'Turn sound on' : 'Mute'}
+      className={`${className} flex items-center gap-2 rounded-full border border-white/25 bg-black/60 backdrop-blur-sm transition-colors hover:bg-black/80 ${
+        isMuted ? 'px-4 py-2.5' : 'p-2.5'
+      }`}
+    >
+      {isMuted ? (
+        <>
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2ee3a7] opacity-75"></span>
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#2ee3a7]"></span>
+          </span>
+          <VolumeX className="h-5 w-5 text-white" />
+          <span className="text-sm font-semibold text-white">Tap for sound</span>
+        </>
+      ) : (
+        <Volume2 className="h-5 w-5 text-white" />
+      )}
+    </button>
   );
 }

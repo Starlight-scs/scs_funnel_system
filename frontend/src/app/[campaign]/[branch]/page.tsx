@@ -142,7 +142,7 @@ export default function BranchPage() {
     }
 
     const handleCalendlyMessage = async (event: MessageEvent) => {
-      if (!event.origin.endsWith('calendly.com')) {
+      if (event.origin !== 'https://calendly.com' && !event.origin.endsWith('.calendly.com')) {
         return;
       }
 
@@ -269,12 +269,22 @@ export default function BranchPage() {
         </div>
 
         <button
+          type="button"
           onClick={toggleMute}
-          className="absolute bottom-4 left-4 z-20 rounded-full border border-white/20 bg-black/50 p-2 transition-colors backdrop-blur-sm hover:bg-black/70 md:bottom-8 md:left-8 md:p-3"
-          aria-label={isMuted ? 'Unmute' : 'Mute'}
+          className={`absolute bottom-4 left-4 z-20 flex items-center gap-2 rounded-full border border-white/25 bg-black/60 backdrop-blur-sm transition-colors hover:bg-black/80 md:bottom-8 md:left-8 ${
+            isMuted ? 'px-4 py-2.5' : 'p-2.5 md:p-3'
+          }`}
+          aria-label={isMuted ? 'Turn sound on' : 'Mute'}
         >
           {isMuted ? (
-            <VolumeX className="w-5 h-5 md:w-6 md:h-6 text-white" />
+            <>
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2ee3a7] opacity-75"></span>
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#2ee3a7]"></span>
+              </span>
+              <VolumeX className="h-5 w-5 text-white" />
+              <span className="text-sm font-semibold text-white">Tap for sound</span>
+            </>
           ) : (
             <Volume2 className="w-5 h-5 md:w-6 md:h-6 text-white" />
           )}
