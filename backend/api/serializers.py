@@ -55,7 +55,7 @@ class LeadSubmissionSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = LeadSubmission
-        fields = ['campaign', 'branch', 'cta_type', 'first_name', 'last_name', 'email', 'phone', 'attribution', 'responses']
+        fields = ['campaign', 'branch', 'cta_type', 'first_name', 'last_name', 'email', 'phone', 'attribution', 'contact_consent', 'consent_text', 'consent_version', 'responses']
 
     ATTRIBUTION_KEYS = {
         'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',

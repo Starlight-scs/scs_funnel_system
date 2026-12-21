@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Volume2, VolumeX, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import Link from 'next/link';
+import { CONSENT_TEXT } from '@/lib/consent';
 import { posterFor } from '@/lib/utils';
 
 declare global {
@@ -44,6 +46,7 @@ export default function BranchPage() {
     email: '',
     phone: '',
   });
+  const [scheduleConsent, setScheduleConsent] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const calendlyContainerRef = useRef<HTMLDivElement>(null);
   const hasSubmittedScheduledLeadRef = useRef(false);
@@ -161,6 +164,7 @@ export default function BranchPage() {
           last_name: scheduleLead.last_name,
           email: scheduleLead.email,
           phone: scheduleLead.phone,
+          contact_consent: scheduleConsent,
           responses: [],
         }, { campaignSlug: String(campaignSlug), branchSlug: String(branchSlug) });
         router.push(`/${campaignSlug}/${branchSlug}/success`);
@@ -210,6 +214,11 @@ export default function BranchPage() {
 
     if (!scheduleLead.first_name || !scheduleLead.last_name || !scheduleLead.email) {
       setScheduleError('First name, last name, and email are required.');
+      return;
+    }
+
+    if (!scheduleConsent) {
+      setScheduleError('Please check the box so we can follow up with you.');
       return;
     }
 
@@ -357,6 +366,18 @@ export default function BranchPage() {
                       placeholder="555-0123"
                     />
                   </div>
+                  <label className="md:col-span-2 flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-slate-600">
+                    <input
+                      type="checkbox"
+                      checked={scheduleConsent}
+                      onChange={(event) => setScheduleConsent(event.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#0b7f60]"
+                    />
+                    <span>
+                      {CONSENT_TEXT} See our{' '}
+                      <Link href="/privacy" target="_blank" className="font-medium text-[#0b7f60] underline">Privacy Policy</Link>.
+                    </span>
+                  </label>
                   {scheduleError && (
                     <p className="md:col-span-2 text-sm font-medium text-red-600">{scheduleError}</p>
                   )}
@@ -403,6 +424,7 @@ export default function BranchPage() {
           
           <div className="text-center">
             <p className="fc-eyebrow-mint opacity-70">Powered by Starlight Creative Studios</p>
+            <Link href="/privacy" className="mt-2 inline-block text-xs text-emerald-100/60 underline hover:text-white">Privacy Policy</Link>
           </div>
         </div>
       </div>

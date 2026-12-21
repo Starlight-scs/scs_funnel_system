@@ -21,6 +21,8 @@ type BranchInfo = {
 const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
+import { CONSENT_TEXT, CONSENT_VERSION } from '@/lib/consent';
+
 const SLUG_RE = /^[a-z0-9-]{1,100}$/;
 const ATTR_KEYS = [
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
@@ -119,6 +121,7 @@ async function sendAlert(
     ${lead.phone ? `<p style="margin:4px 0 0;font-size:15px"><b>Phone:</b> <a href="tel:${esc(lead.phone)}">${esc(lead.phone)}</a></p>` : ''}
     ${answersHtml}
     ${attrHtml}
+    <p style="margin:16px 0 0;font-size:12px;color:#5b6b66">Contact consent: <b>${lead.contact_consent === true ? 'Yes' : 'No'}</b> — phone, text &amp; email (wording ${esc(String(lead.consent_version || ''))})</p>
     <p style="margin:28px 0 0;font-size:12px;color:#8a9893">Sent by unlockthenextstep.com · Reply to this email to reach ${esc(lead.first_name) || 'the lead'} directly.</p>
   </div>`;
 
@@ -131,6 +134,7 @@ async function sendAlert(
     ...responses.map((r) => `${qText.get(r.question) || `Question ${r.question}`}\n  → ${r.answer}`),
     '',
     `Source: ${sourceLabel}`,
+    `Contact consent: ${lead.contact_consent === true ? 'Yes' : 'No'} (phone, text & email; wording ${lead.consent_version || ''})`,
     ...attrRows.map(([k, v]) => `  ${k}: ${v}`),
   ].filter((l) => l !== undefined).join('\n');
 
@@ -178,7 +182,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ detail: 'Invalid campaign or branch.' }, { status: 400 });
   }
 
-  const lead: Record<string, unknown> = { ...rest, attribution: cleanAttribution(attribution) };
+  // Consent is required, and the wording on record comes from the server, never the client.
+  if (rest.contact_consent !== true) {
+    return NextResponse.json({ detail: 'Consent to be contacted is required.' }, { status: 400 });
+  }
+
+  const lead: Record<string, unknown> = {
+    ...rest,
+    contact_consent: true,
+    consent_text: CONSENT_TEXT,
+    consent_version: CONSENT_VERSION,
+    attribution: cleanAttribution(attribution),
+  };
 
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (process.env.LEAD_INGEST_SECRET) headers['X-Lead-Ingest-Key'] = process.env.LEAD_INGEST_SECRET;

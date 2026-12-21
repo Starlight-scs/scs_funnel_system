@@ -14,6 +14,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import Link from 'next/link';
+import { CONSENT_TEXT } from '@/lib/consent';
 
 const leadSchema = z.object({
   first_name: z.string().trim().min(1, 'First name is required').max(100),
@@ -24,6 +26,9 @@ const leadSchema = z.object({
     .trim()
     .max(20, 'Please use a shorter phone number (digits only is fine)')
     .optional(),
+  contact_consent: z.boolean().refine((v) => v === true, {
+    message: 'Please check the box so we can follow up with you.',
+  }),
   // Honeypot: hidden from people, filled in by bots.
   company_website: z.string().optional(),
 });
@@ -47,6 +52,7 @@ export default function AssessmentPage() {
 
   const form = useForm<z.infer<typeof leadSchema>>({
     resolver: zodResolver(leadSchema),
+    defaultValues: { contact_consent: false },
   });
 
   useEffect(() => {
@@ -136,13 +142,14 @@ export default function AssessmentPage() {
     setSubmitError(null);
     setIsSubmitting(true);
     try {
-      const { company_website, ...contact } = values;
+      const { company_website, contact_consent, ...contact } = values;
       const payload = {
         campaign: campaignId,
         branch: branch.id,
         cta_type: 'assessment',
         ...contact,
         phone: contact.phone || '',
+        contact_consent,
         _hp: company_website || '',
         responses: Object.entries(answers).map(([qId, answer]) => ({
           question: parseInt(qId),
@@ -207,6 +214,24 @@ export default function AssessmentPage() {
                     <Label htmlFor="phone">Phone (Optional)</Label>
                     <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" {...form.register('phone')} placeholder="217-555-0123" />
                     {errors.phone && <p className="text-red-600 text-sm">{errors.phone.message}</p>}
+                  </div>
+                  <div className="space-y-1.5 pt-1">
+                    <label htmlFor="contact_consent" className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-[#5b6b66]">
+                      <input
+                        id="contact_consent"
+                        type="checkbox"
+                        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#0b7f60]"
+                        {...form.register('contact_consent')}
+                      />
+                      <span>
+                        {CONSENT_TEXT} See our{' '}
+                        <Link href="/privacy" target="_blank" className="font-medium text-[#0b7f60] underline">
+                          Privacy Policy
+                        </Link>
+                        .
+                      </span>
+                    </label>
+                    {errors.contact_consent && <p className="text-red-600 text-sm">{errors.contact_consent.message}</p>}
                   </div>
                   {/* Honeypot — visually hidden, skipped by keyboard and screen readers */}
                   <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>

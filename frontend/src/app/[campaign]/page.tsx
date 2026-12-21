@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Volume2, VolumeX } from 'lucide-react';
 import { posterFor } from '@/lib/utils';
+import Link from 'next/link';
 
 export default function CampaignPage() {
   const { campaign: campaignSlug } = useParams();
@@ -118,6 +119,7 @@ export default function CampaignPage() {
 
           <div className="mt-5 text-center md:mt-6">
             <p className="fc-eyebrow-mint opacity-70">Powered by Starlight Creative Studios</p>
+            <Link href="/privacy" className="mt-2 inline-block text-xs text-emerald-100/60 underline hover:text-white">Privacy Policy</Link>
           </div>
         </div>
       </div>

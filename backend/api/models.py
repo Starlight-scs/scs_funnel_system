@@ -117,6 +117,10 @@ class LeadSubmission(models.Model):
     phone = models.CharField(max_length=20, blank=True)
     # First-touch source: utm_*, gclid/fbclid/msclkid, landing_url, referrer.
     attribution = models.JSONField(default=dict, blank=True)
+    # TCPA consent record: what the visitor agreed to (exact wording) and which version.
+    contact_consent = models.BooleanField(default=False)
+    consent_text = models.TextField(blank=True)
+    consent_version = models.CharField(max_length=50, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

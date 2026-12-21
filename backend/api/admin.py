@@ -391,7 +391,7 @@ class LeadSubmissionAdmin(admin.ModelAdmin):
     change_list_template = "admin/api/leadsubmission/change_list.html"
     list_display = ("email", "campaign", "branch", "cta_type", "source", "created_at")
     list_filter = ("campaign", "branch", "cta_type", "created_at")
-    readonly_fields = ("created_at", "attribution")
+    readonly_fields = ("created_at", "attribution", "contact_consent", "consent_text", "consent_version")
     search_fields = ("email", "first_name", "last_name", "phone")
 
     @admin.display(description="Source")
